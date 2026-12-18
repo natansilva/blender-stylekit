@@ -1,0 +1,36 @@
+[project]
+name = "blender-stylekit"
+dynamic = ["version"]
+description = "Low-poly game assets built in code with Blender (bpy/bmesh), in a palette-atlas style and a toon + outline style, taken to Godot 4."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Natan Silva" }]
+# The package itself runs inside Blender's Python (3.14 in Arch's Blender 5.3); the dev
+# environment uses 3.13 because the bpy 5.3.1 wheel on PyPI is built for it.
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "bpy==5.3.1; python_version == '3.13'",
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "stylekit/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["stylekit"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

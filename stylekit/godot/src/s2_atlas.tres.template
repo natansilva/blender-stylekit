@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="{atlas}" id="1_atlas"]
+
+[resource]
+resource_name = "S2_Atlas"
+albedo_texture = ExtResource("1_atlas")
+roughness = 0.85
+texture_filter = 0
