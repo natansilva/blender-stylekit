@@ -17,13 +17,42 @@ Testado com Blender 5.3.1 e Godot 4.8.
 
 ## Como usar num projeto
 
-O Blender usa o próprio Python e **ignora venvs e `PYTHONPATH`**. Então, para scripts rodados
-pelo Blender (`blender -b --python ...` ou o Blender aberto), o pacote precisa estar no
-`sys.path` do script. Há dois jeitos:
+O Blender **ignora venvs e `PYTHONPATH`**, e `pip install` também não ajuda: no Arch o Blender
+usa o Python do sistema (`/usr/lib/python3.14`, marcado `EXTERNALLY-MANAGED`, sem site de
+usuário). O jeito recomendado é um script de startup do Blender que põe o repositório no
+`sys.path`. Crie `~/.config/blender/<versão>/scripts/startup/stylekit_path.py`:
 
-- **link simbólico** na pasta do projeto: `ln -s /caminho/blender-stylekit/stylekit stylekit`,
-  e o script põe a pasta do projeto no `sys.path`;
-- ou o script põe direto a pasta do repositório: `sys.path.insert(0, "/caminho/blender-stylekit")`.
+```python
+"""Put blender-stylekit on sys.path so scripts can `import stylekit`."""
+
+import sys
+
+_REPO = "/caminho/para/blender-stylekit"
+
+
+def register():
+    if _REPO not in sys.path:
+        sys.path.append(_REPO)
+
+
+def unregister():
+    if _REPO in sys.path:
+        sys.path.remove(_REPO)
+```
+
+Com isso, `import stylekit` funciona no Blender aberto (inclusive pelo MCP do Blender) e em
+`blender -b --python script.py`, sempre lendo o código do repositório, sem reinstalar. Num
+Blender já aberto, uma mudança no pacote só aparece depois de `importlib.reload` ou de
+reiniciar.
+
+Com `--factory-startup` o Blender não roda scripts de startup. Nesse caso, ponha o caminho
+na linha de comando, antes do `--python`:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 \
+  --python-expr "import sys; sys.path.append('/caminho/para/blender-stylekit')" \
+  --python script.py
+```
 
 Para pipelines headless rodados fora do Blender com o `bpy` do PyPI (`uv run python ...`),
 o pacote pode ser uma dependência normal: `uv add git+<url>@v0.1.0`.
@@ -46,7 +75,6 @@ o pacote pode ser uma dependência normal: `uv add git+<url>@v0.1.0`.
 ## Uso mínimo
 
 ```python
-import sys; sys.path.insert(0, "/caminho/para/blender-stylekit")
 from stylekit.palette import Palette
 from stylekit.geo import MeshBuilder, T
 from stylekit.styles.toon import Toon

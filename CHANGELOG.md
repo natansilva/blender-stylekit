@@ -3,6 +3,13 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em
 [SemVer](https://semver.org/lang/pt-BR/). Antes da 1.0, a API pode mudar entre versões 0.x.
 
+## [Não lançado]
+
+### Alterado
+
+- README: o jeito recomendado de importar no Blender passa a ser um script de startup que põe
+  o repositório no `sys.path`, no lugar do link simbólico.
+
 ## [0.1.0] - 2026-12-18
 
 ### Adicionado
