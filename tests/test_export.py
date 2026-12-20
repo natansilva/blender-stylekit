@@ -21,9 +21,9 @@ def test_outline_alpha_per_vertex():
     obj = build(style("toon"))[0]
     gx.write_outline_alpha(obj)
     me = obj.data
-    alphas = {round(c.color[3], 4) for c in me.color_attributes["Col"].data}
-    assert {0.0, round(HEAD_SCALE, 4), 1.0} <= alphas
     col = me.color_attributes["Col"].data
+    alphas = {round(c.color[3], 4) for c in col}
+    assert {0.0, round(HEAD_SCALE, 4), 1.0} <= alphas
     for v in range(len(me.vertices)):  # split corners of one vertex share one alpha
         assert len({round(col[lp.index].color[3], 5) for lp in me.loops if lp.vertex_index == v}) == 1
 

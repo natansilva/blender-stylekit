@@ -9,8 +9,8 @@ def test_attribute_contract():
     obj = build(style("atlas"))[0]
     me = obj.data
     assert me.color_attributes["Col"].domain == "CORNER"
-    for name, domain in (("role", "FACE"), ("fine", "FACE"), ("part", "FACE"), ("outline", "FACE")):
-        assert me.attributes[name].domain == domain
+    for name in ("role", "fine", "part", "outline"):
+        assert me.attributes[name].domain == "FACE"
     assert obj["parts"].split(",") == ["", "brow"]
     assert [s.material.name for s in obj.material_slots] == ["S2_Atlas", "Emit_glow"]
 

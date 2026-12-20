@@ -40,7 +40,7 @@ def fingerprint(obj):
             v = me.loops[i].vertex_index
             corners.append((
                 _r(me.vertices[v].co),
-                _r(col[i].color, 4) if col else None,
+                _r(col[i].color) if col else None,
                 tuple(_r(uv.data[i].uv) for uv in me.uv_layers),
                 tuple(_r(k.data[v].co) for k in keys),
                 tuple(round(g.weight, 5) + 0.0 for g in me.vertices[v].groups),

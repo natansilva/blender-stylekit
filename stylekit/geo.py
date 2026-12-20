@@ -244,7 +244,7 @@ class MeshBuilder:
     def tube(self, points, radii, m: Matrix, color, n=7, ref=None, mat="base", ragged=0.0, fine=False):
         """Tube along `points` (Vectors); `radii` gives a radius or (r_side, r_ref) per point.
         `ref` orients the ring's second axis (keeps flat limbs facing the right way)."""
-        n = max(3, round(n * self.detail))
+        n = self._segs(n)
         ref = Vector((0, 1, 0)) if ref is None else ref
         ring_list = []
         for i, p in enumerate(points):
@@ -284,12 +284,12 @@ class MeshBuilder:
             verts = [lp.vert for lp in loops]
             corner_data = [[tuple(lp[lay].uv) if kind == "uv" else tuple(lp[lay]) for lay, kind in loop_layers]
                            for lp in loops]
-            face_data = ([f[lay] for lay in face_layers], f.material_index, f.smooth)
+            face_values, material_index, smooth = [f[lay] for lay in face_layers], f.material_index, f.smooth
             bm.faces.remove(f)
             nf = bm.faces.new(verts)
-            for lay, value in zip(face_layers, face_data[0]):
+            for lay, value in zip(face_layers, face_values):
                 nf[lay] = value
-            nf.material_index, nf.smooth = face_data[1], face_data[2]
+            nf.material_index, nf.smooth = material_index, smooth
             for lp, values in zip(nf.loops, corner_data):
                 for (lay, kind), value in zip(loop_layers, values):
                     if kind == "uv":
