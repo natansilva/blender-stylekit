@@ -13,12 +13,48 @@ Version **0.x**: the API is still expected to change once the first game uses th
 
 Tested with Blender 5.3.1 and Godot 4.8.
 
-## Using it in a project
+## Installing
 
-Blender **ignores venvs and `PYTHONPATH`**, and `pip install` doesn't help either: on Arch,
-Blender uses the system Python (`/usr/lib/python3.14`, marked `EXTERNALLY-MANAGED`, with no
-user site). The recommended way is a Blender startup script that puts the repository on
-`sys.path`. Create `~/.config/blender/<version>/scripts/startup/stylekit_path.py`:
+Blender **ignores venvs and `PYTHONPATH`**, but it puts the `scripts/modules` folder of the
+user's Blender config on `sys.path`. Install the package there with `pip` or
+[uv](https://docs.astral.sh/uv/), from any Python (it has no dependencies):
+
+```bash
+# uv (replaces an older version cleanly)
+uv pip install --target <modules> "git+https://github.com/natansilva/blender-stylekit@v0.2.0"
+
+# or pip (--upgrade is needed: without it, an existing install is silently kept)
+pip install --upgrade --target <modules> "git+https://github.com/natansilva/blender-stylekit@v0.2.0"
+```
+
+`<modules>` for Blender 5.3 (change `5.3` for other versions):
+
+| System | `<modules>` |
+|---|---|
+| Linux | `~/.config/blender/5.3/scripts/modules` |
+| Windows | `%APPDATA%\Blender Foundation\Blender\5.3\scripts\modules` |
+| macOS | `~/Library/Application Support/Blender/5.3/scripts/modules` |
+
+Then `import stylekit` works in Blender's UI, in its Python console and in
+`blender -b --python script.py`. Install it again with the same command to change versions.
+
+With `--factory-startup`, Blender leaves the user's `scripts/modules` off `sys.path`. Add it on
+the command line, before `--python`:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 \
+  --python-expr "import sys; sys.path.append('/path/to/modules')" \
+  --python script.py
+```
+
+For headless pipelines run outside Blender with the `bpy` from PyPI (`uv run python ...`), the
+package is a regular dependency: `uv add "git+https://github.com/natansilva/blender-stylekit@v0.2.0"`.
+
+### Working on the package itself
+
+To have Blender read your clone directly (edits show up after `importlib.reload` or a restart,
+with no reinstall), use a startup script instead of installing. Create
+`<scripts>/startup/stylekit_path.py`, where `<scripts>` is the folder above `<modules>`:
 
 ```python
 """Put blender-stylekit on sys.path so scripts can `import stylekit`."""
@@ -38,22 +74,8 @@ def unregister():
         sys.path.remove(_REPO)
 ```
 
-With that, `import stylekit` works in an open Blender (including through the Blender MCP) and
-in `blender -b --python script.py`, always reading the code from the repository, with no
-reinstall. In an already-open Blender, a change to the package only shows up after
-`importlib.reload` or a restart.
-
-With `--factory-startup` Blender doesn't run startup scripts. In that case put the path on the
-command line, before `--python`:
-
-```bash
-blender -b --factory-startup --python-exit-code 1 \
-  --python-expr "import sys; sys.path.append('/path/to/blender-stylekit')" \
-  --python script.py
-```
-
-For headless pipelines run outside Blender with the `bpy` from PyPI (`uv run python ...`), the
-package can be a regular dependency: `uv add git+<url>@v0.1.0`.
+`--factory-startup` skips startup scripts too: append the repository path with `--python-expr`
+as above.
 
 ## Modules
 

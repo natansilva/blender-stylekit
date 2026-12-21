@@ -3,7 +3,7 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [SemVer](https://semver.org/). Before 1.0, the API may change between 0.x versions.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-21
 
 ### Added
 
@@ -30,8 +30,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
      (`{"SK_Toon": "res://stylekit/toon.tres", ...}`);
   3. replace any reference to `res://stylekit/s5_toon.tres` or `s2_atlas.tres` with the new
      paths.
-- README: the recommended way to import in Blender is now a startup script that puts the
-  repository on `sys.path`, instead of a symlink.
+- README: install with `pip`/`uv pip install --target` into Blender's user `scripts/modules`
+  (no clone needed); for working on the package, a startup script that puts the repository on
+  `sys.path` replaces the symlink.
 - Documentation (README, CHANGELOG, CLAUDE.md) is now in English.
 
 ### Fixed
