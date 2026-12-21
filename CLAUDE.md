@@ -13,7 +13,8 @@ docstrings and comments in English.
 | Lint | `uv run ruff check .` |
 
 The tests use `bpy` 5.3.1 from PyPI (Python 3.13) and don't need Blender installed. The Godot
-ones are skipped without `godot` on PATH and don't compile shaders (headless).
+ones are skipped without `godot` on PATH and don't compile shaders (headless). After changing
+`godot/src/*.gdshader`, say that it needs the manual check in README ("Checking shader changes").
 
 ## Rules
 

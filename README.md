@@ -162,8 +162,51 @@ uv run pytest           # tests (the Godot ones are skipped if godot isn't on PA
 uv run ruff check .     # lint
 ```
 
-The Godot tests run headless, which uses a dummy renderer and **doesn't compile shaders**.
-Changes to `godot/src/*.gdshader` must be checked in a real window.
+The Godot tests run headless, which uses a dummy renderer and **doesn't compile shaders**: a
+broken `godot/src/*.gdshader` still passes them. Check every shader change by hand.
+
+### Checking shader changes
+
+1. Make an empty Godot project:
+   `mkdir /tmp/shader-check && printf 'config_version=5\n' > /tmp/shader-check/project.godot`
+2. Save this script as `shader_check.py` and run it from the repository with
+   `uv run python shader_check.py /tmp/shader-check`. It installs the Godot sources and exports
+   the toon crate of the minimal example:
+
+   ```python
+   import sys
+
+   import bpy  # noqa: F401  (outside Blender, the PyPI bpy must load before bmesh/mathutils)
+
+   from stylekit.geo import MeshBuilder, T
+   from stylekit.godot.export import export_glb, write_glb_import, write_outline_alpha
+   from stylekit.godot.install import install
+   from stylekit.palette import Palette
+   from stylekit.styles.toon import Toon
+
+   project = sys.argv[1]
+   palette = Palette({"wood": "#8A5E3B", "metal": "#4A4A50", "glow": "#FFB45A"}, {"wood": (0.75, 1.15)})
+   style = Toon(palette, {"glow": ("glow", 4.0)})
+   mb = MeshBuilder(palette, **style.mb_kwargs)
+   mb.box((0.8, 0.8, 0.8), T(), "wood", chamfer=0.2)
+   mb.cyl(0.05, 0.3, T(0, 0, 0.8), "glow", mat="glow")
+   mesh = style.finish(mb, "crate")[0]  # in Godot the outline comes from toon.tres, not the hull
+
+   install(project)
+   write_outline_alpha(mesh)
+   export_glb(f"{project}/crate.glb", [mesh])
+   write_glb_import(f"{project}/crate.glb", "res://crate.glb", {"SK_Toon": "res://stylekit/toon.tres"},
+                    tangents=False)
+   ```
+
+3. Open the project in the Godot editor (`godot -e --path /tmp/shader-check`) and open
+   `crate.glb`. Check that:
+   - the **Output** panel shows no shader errors;
+   - the crate shows hard light bands (rotate the preview sun from the viewport toolbar to see
+     them change) and a dark outline;
+   - with a changed `ToonSettings` passed to `Toon` and `install`, the look changes the same way.
+
+Run the script again after editing `godot/src`: `install()` overwrites the copies.
 
 ## Known limits
 
