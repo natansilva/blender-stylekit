@@ -16,15 +16,12 @@ Tested with Blender 5.3.1 and Godot 4.8.
 ## Installing
 
 Blender **ignores venvs and `PYTHONPATH`**, but it puts the `scripts/modules` folder of the
-user's Blender config on `sys.path`. Install the package there with `pip` or
-[uv](https://docs.astral.sh/uv/), from any Python (it has no dependencies):
+user's Blender config on `sys.path`. Install the package there with
+[uv](https://docs.astral.sh/uv/), from any Python (it has no dependencies). It replaces an
+older version cleanly:
 
 ```bash
-# uv (replaces an older version cleanly)
 uv pip install --target <modules> "git+https://github.com/natansilva/blender-stylekit@v0.2.0"
-
-# or pip (--upgrade is needed: without it, an existing install is silently kept)
-pip install --upgrade --target <modules> "git+https://github.com/natansilva/blender-stylekit@v0.2.0"
 ```
 
 `<modules>` for Blender 5.3 (change `5.3` for other versions):
@@ -52,30 +49,16 @@ package is a regular dependency: `uv add "git+https://github.com/natansilva/blen
 
 ### Working on the package itself
 
-To have Blender read your clone directly (edits show up after `importlib.reload` or a restart,
-with no reinstall), use a startup script instead of installing. Create
-`<scripts>/startup/stylekit_path.py`, where `<scripts>` is the folder above `<modules>`:
+Install from your clone instead of the tag, and run the same command again after each edit. It
+replaces the previous install, including files you deleted:
 
-```python
-"""Put blender-stylekit on sys.path so scripts can `import stylekit`."""
-
-import sys
-
-_REPO = "/path/to/blender-stylekit"
-
-
-def register():
-    if _REPO not in sys.path:
-        sys.path.append(_REPO)
-
-
-def unregister():
-    if _REPO in sys.path:
-        sys.path.remove(_REPO)
+```bash
+uv pip install --target <modules> /path/to/blender-stylekit
 ```
 
-`--factory-startup` skips startup scripts too: append the repository path with `--python-expr`
-as above.
+Restart Blender, or `importlib.reload` the changed modules, to pick up the edit. Do not symlink
+the package into `<modules>`: `uv pip install --target` writes through the link and overwrites
+the files in your clone.
 
 ## Modules
 

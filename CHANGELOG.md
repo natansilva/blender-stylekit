@@ -3,6 +3,13 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [SemVer](https://semver.org/). Before 1.0, the API may change between 0.x versions.
 
+## [Unreleased]
+
+### Changed
+
+- README: install with `uv` only. For working on the package, reinstall from the clone with
+  `uv pip install --target` instead of using a startup script.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
