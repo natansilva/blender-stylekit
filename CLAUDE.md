@@ -1,31 +1,34 @@
-# blender-stylekit: notas para o Claude
+# blender-stylekit: notes for Claude
 
-Pacote Python `stylekit` para criar assets low poly por código no Blender 5.3 e levá-los à
-Godot 4.8 (estilos atlas e toon). Leia o `README.md` antes de mudar algo. Responda em
-português do Brasil; código, docstrings e comentários em inglês.
+Python package `stylekit` for building low-poly assets in code in Blender 5.3 and taking them
+to Godot 4.8 (atlas and toon styles). Read `README.md` before changing anything. Code,
+docstrings and comments in English.
 
-## Comandos
+## Commands
 
-| Para | Comando |
+| To | Command |
 |---|---|
-| Preparar o ambiente | `uv sync` |
-| Testes (deve terminar sem falhas) | `uv run pytest` |
+| Set up the environment | `uv sync` |
+| Tests (must finish with no failures) | `uv run pytest` |
 | Lint | `uv run ruff check .` |
 
-Os testes usam o `bpy` 5.3.1 do PyPI (Python 3.13) e não precisam do Blender instalado. Os da
-Godot são pulados sem a `godot` no PATH e não compilam shaders (headless).
+The tests use `bpy` 5.3.1 from PyPI (Python 3.13) and don't need Blender installed. The Godot
+ones are skipped without `godot` on PATH and don't compile shaders (headless).
 
-## Regras
+## Rules
 
-- **Builds reproduzíveis.** Toda malha passa por `MeshBuilder.finish`, que triangula, fixa o
-  início de cada face e põe os elementos em ordem canônica. Não itere `set` de elementos bmesh
-  (a ordem segue o endereço de memória) e não semeie aleatoriedade com somas feitas na ordem dos
-  loops. `tests/test_determinism.py` confere isso entre processos.
-- **Valores do toon em dois lugares.** `stylekit/styles/toon.py` (BANDS, OUTLINE, OUTLINE_COLOR)
-  e `stylekit/godot/src/*.gdshader` precisam bater. Se mudar um, mude o outro.
-- **Nomes de material** (`SK_Atlas`, `SK_Toon`, `SK_Outline`, `Emit_<chave>`) são usados pelos
-  `.import` da Godot. Não renomeie sem atualizar os consumidores.
-- **`godot/src` é a única cópia a editar.** Os projetos recebem cópias pelo `install()`.
-- O pacote não pode depender de nada além do que vem com o Blender. Dependências só no grupo
-  `dev` do `pyproject.toml`.
-- Versão em `stylekit/__init__.py`; registre mudanças no `CHANGELOG.md`.
+- **Reproducible builds.** Every mesh goes through `MeshBuilder.finish`, which triangulates,
+  fixes the start of each face and puts the elements in canonical order. Don't iterate a `set`
+  of bmesh elements (the order follows the memory address) and don't seed randomness with sums
+  taken in loop order. `tests/test_determinism.py` checks this across processes.
+- **Toon defaults in two places.** `ToonSettings` (`stylekit/toon_settings.py`) and the uniform
+  defaults in `stylekit/godot/src/*.gdshader` must match; `tests/test_toon_settings.py` checks
+  it. A new uniform also goes in `toon.tres.template` and `install()`.
+- **`stylekit/toon_settings.py` and `stylekit/godot/install.py` don't import `bpy`**, so the
+  installer runs outside Blender (tested).
+- **Material names** (`SK_Atlas`, `SK_Toon`, `SK_Outline`, `Emit_<key>`) are used by the
+  Godot `.import` files. Don't rename them without updating the consumers.
+- **`godot/src` is the only copy to edit.** Projects get copies through `install()`.
+- The package can't depend on anything beyond what ships with Blender. Dependencies go only in
+  the `dev` group of `pyproject.toml`.
+- Version in `stylekit/__init__.py`; record changes in `CHANGELOG.md`.

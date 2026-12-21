@@ -9,13 +9,11 @@ slots when the mesh is finished.
 Attribute contract of a finished mesh (what the styles and the Godot exporter read):
 - "Col": corner FLOAT_COLOR, the face's palette colour (linear);
 - "role": face INT, index of the face's palette role (Palette.roles order);
-- "fine": face INT, 1 on small parts (no toon outline, no style-4 bevel);
+- "fine": face INT, 1 on small parts (no toon outline);
 - "part": face INT, index into obj["parts"] (comma-separated names, "" = untagged);
 - "outline": face FLOAT, toon outline thickness factor (1 = full);
 - material slots follow the material keys used ("base", plus project keys such as "glow").
 Meshes are triangulated and their elements put in a canonical order, so builds repeat.
-
-The tube/rings/claw helpers and the chamfered box follow rogue_extract/tools/blender/mutante.py.
 """
 import math
 import random

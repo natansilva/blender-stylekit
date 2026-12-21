@@ -6,6 +6,7 @@ import subprocess
 import pytest
 
 from stylekit.godot.install import install
+from stylekit.toon_settings import ToonSettings
 
 GODOT = shutil.which("godot")
 pytestmark = pytest.mark.skipif(GODOT is None, reason="godot not installed")
@@ -13,7 +14,7 @@ pytestmark = pytest.mark.skipif(GODOT is None, reason="godot not installed")
 
 def test_sources_import_and_lights_parse(tmp_path):
     (tmp_path / "project.godot").write_text('config_version=5\n\n[application]\n\nconfig/name="stylekit test"\n')
-    install(str(tmp_path))
+    install(str(tmp_path), toon=ToonSettings(mid_level=0.7, outline=0.03, outline_color="#203040"), ambient_lum=0.2)
     imp = subprocess.run([GODOT, "--headless", "--path", str(tmp_path), "--import"],
                          capture_output=True, text=True, check=False)
     assert imp.returncode == 0 and "ERROR" not in imp.stdout + imp.stderr

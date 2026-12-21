@@ -1,33 +1,31 @@
 # blender-stylekit
 
-Ferramentas para criar assets de jogo low poly **por código** no Blender 5.3 (`bpy`/`bmesh`)
-em dois estilos, e levá-los para a Godot 4:
+Tools for building low-poly game assets **in code** with Blender 5.3 (`bpy`/`bmesh`) in two
+styles, and taking them to Godot 4:
 
-- **atlas**: sombreamento flat e uma textura de paleta com células lisas;
-- **toon**: cel-shading em 3 faixas e contorno de casca invertida.
+- **atlas**: flat shading and a palette texture of flat colour cells;
+- **toon**: 3-band cel shading and an inverted-hull outline.
 
-O pacote Python se chama `stylekit`. Ele não traz cores, modelos nem cenas: cada projeto passa
-a sua paleta, a tabela de emissivos e as formas. Um exemplo completo (uma cena com casa,
-personagens e props nos dois estilos, exportada para a Godot) está no projeto `3d_modeling`
-(`style_test/` + `godot_test/`), de onde este pacote foi extraído.
+The Python package is called `stylekit`. It ships no colours, models or scenes: each project
+passes its own palette, emissive table and shapes.
 
-Versão **0.x**: a API ainda deve mudar quando o primeiro jogo usar o pacote.
+Version **0.x**: the API is still expected to change once the first game uses the package.
 
-Testado com Blender 5.3.1 e Godot 4.8.
+Tested with Blender 5.3.1 and Godot 4.8.
 
-## Como usar num projeto
+## Using it in a project
 
-O Blender **ignora venvs e `PYTHONPATH`**, e `pip install` também não ajuda: no Arch o Blender
-usa o Python do sistema (`/usr/lib/python3.14`, marcado `EXTERNALLY-MANAGED`, sem site de
-usuário). O jeito recomendado é um script de startup do Blender que põe o repositório no
-`sys.path`. Crie `~/.config/blender/<versão>/scripts/startup/stylekit_path.py`:
+Blender **ignores venvs and `PYTHONPATH`**, and `pip install` doesn't help either: on Arch,
+Blender uses the system Python (`/usr/lib/python3.14`, marked `EXTERNALLY-MANAGED`, with no
+user site). The recommended way is a Blender startup script that puts the repository on
+`sys.path`. Create `~/.config/blender/<version>/scripts/startup/stylekit_path.py`:
 
 ```python
 """Put blender-stylekit on sys.path so scripts can `import stylekit`."""
 
 import sys
 
-_REPO = "/caminho/para/blender-stylekit"
+_REPO = "/path/to/blender-stylekit"
 
 
 def register():
@@ -40,39 +38,40 @@ def unregister():
         sys.path.remove(_REPO)
 ```
 
-Com isso, `import stylekit` funciona no Blender aberto (inclusive pelo MCP do Blender) e em
-`blender -b --python script.py`, sempre lendo o código do repositório, sem reinstalar. Num
-Blender já aberto, uma mudança no pacote só aparece depois de `importlib.reload` ou de
-reiniciar.
+With that, `import stylekit` works in an open Blender (including through the Blender MCP) and
+in `blender -b --python script.py`, always reading the code from the repository, with no
+reinstall. In an already-open Blender, a change to the package only shows up after
+`importlib.reload` or a restart.
 
-Com `--factory-startup` o Blender não roda scripts de startup. Nesse caso, ponha o caminho
-na linha de comando, antes do `--python`:
+With `--factory-startup` Blender doesn't run startup scripts. In that case put the path on the
+command line, before `--python`:
 
 ```bash
 blender -b --factory-startup --python-exit-code 1 \
-  --python-expr "import sys; sys.path.append('/caminho/para/blender-stylekit')" \
+  --python-expr "import sys; sys.path.append('/path/to/blender-stylekit')" \
   --python script.py
 ```
 
-Para pipelines headless rodados fora do Blender com o `bpy` do PyPI (`uv run python ...`),
-o pacote pode ser uma dependência normal: `uv add git+<url>@v0.1.0`.
+For headless pipelines run outside Blender with the `bpy` from PyPI (`uv run python ...`), the
+package can be a regular dependency: `uv add git+<url>@v0.1.0`.
 
-## Módulos
+## Modules
 
-| Módulo | O que oferece |
+| Module | What it provides |
 |---|---|
-| `palette.py` | `Palette(base, toned)`: papéis de cor (hex sRGB), tons escuro/claro (`papel.d`, `papel.l`), `rgb()` linear, `index()`, `hex()`. A ordem dos papéis é fixa (a do atlas) e o máximo é 64 |
-| `geo.py` | `MeshBuilder(palette, ...)`: `box` (com chanfro ou `soft`), `cyl`, `ico`, `lathe`, `prism`, `tube`, `rings`, `claw`; `tag()` e `outline_scale()`; auxiliares `T`, `R`, `S`, `ortho`, `oval`, `along`, `frame` |
-| `materials.py` | `vertex_color()`, `emissive()`, `material_map(base, tabela_emissivos, palette)` |
-| `expressions.py` | `add_expressions(obj, cabeca, tabela)`: shape keys a partir das peças marcadas |
-| `styles/atlas.py` | `Atlas(palette, emissivos, organic=...)`: `mb_kwargs` e `finish(mb, nome)` |
-| `styles/toon.py` | `Toon(palette, emissivos, no_outline=...)`: `mb_kwargs` e `finish(mb, nome)` (malha + contorno) |
+| `palette.py` | `Palette(base, toned)`: colour roles (sRGB hex), dark/light tones (`role.d`, `role.l`), linear `rgb()`, `index()`, `hex()`. The role order is fixed (the atlas order) and the maximum is 64 |
+| `geo.py` | `MeshBuilder(palette, ...)`: `box` (chamfered or `soft`), `cyl`, `ico`, `lathe`, `prism`, `tube`, `rings`, `claw`; `tag()` and `outline_scale()`; helpers `T`, `R`, `S`, `ortho`, `oval`, `along`, `frame` |
+| `materials.py` | `vertex_color()`, `emissive()`, `material_map(base, emissive_table, palette)` |
+| `expressions.py` | `add_expressions(obj, head, table)`: shape keys built from the tagged parts |
+| `styles/atlas.py` | `Atlas(palette, emissive, organic=...)`: `mb_kwargs` and `finish(mb, name)` |
+| `styles/toon.py` | `Toon(palette, emissive, no_outline=..., settings=...)`: `mb_kwargs` and `finish(mb, name)` (mesh + outline) |
+| `toon_settings.py` | `ToonSettings`: the toon look (three brightness levels, two light thresholds, outline thickness and colour), shared by Blender and Godot |
 | `godot/export.py` | `export_glb`, `write_outline_alpha`, `write_lights`, `write_glb_import`, `write_atlas_import`, `save_image` |
-| `godot/install.py` | `install(projeto_godot, atlas=...)`: copia `godot/src` para `res://stylekit/` |
-| `godot/src/` | `toon.gdshader`, `outline.gdshader`, `toon.tres`, `atlas.tres.template`, `lights.gd` |
-| `tools/fingerprint.py` | Impressão digital da geometria de um `.blend`, para provar que uma mudança de código não mudou o resultado |
+| `godot/install.py` | `install(godot_project, atlas=..., toon=..., ambient_lum=...)`: copies `godot/src` to `res://stylekit/` and writes `toon.tres` |
+| `godot/src/` | `toon.gdshader`, `outline.gdshader`, `toon.tres.template`, `atlas.tres.template`, `lights.gd` |
+| `tools/fingerprint.py` | Geometry fingerprint of a `.blend`, to prove a code change didn't change the output |
 
-## Uso mínimo
+## Minimal example
 
 ```python
 from stylekit.palette import Palette
@@ -80,76 +79,97 @@ from stylekit.geo import MeshBuilder, T
 from stylekit.styles.toon import Toon
 
 palette = Palette({"wood": "#8A5E3B", "metal": "#4A4A50", "glow": "#FFB45A"}, {"wood": (0.75, 1.15)})
-emissive = {"glow": ("glow", 4.0)}               # chave de material -> (cor, força)
+emissive = {"glow": ("glow", 4.0)}               # material key -> (colour, strength)
 style = Toon(palette, emissive)
 
 mb = MeshBuilder(palette, **style.mb_kwargs)
 mb.box((0.8, 0.8, 0.8), T(), "wood", chamfer=0.2)
 mb.cyl(0.05, 0.3, T(0, 0, 0.8), "glow", mat="glow")
-objects = style.finish(mb, "caixote")            # [malha, contorno]
+objects = style.finish(mb, "crate")              # [mesh, outline]
 ```
 
-Esse trecho é executado pelos testes (`tests/test_readme.py`), então continua funcionando.
+The tests run this snippet (`tests/test_readme.py`), so it keeps working.
 
-## Contrato de atributos
+## Attribute contract
 
-Toda malha finalizada pelo `MeshBuilder` carrega estes dados, que os estilos e o exportador
-leem:
+Every mesh finished by the `MeshBuilder` carries this data, which the styles and the exporter
+read:
 
-| Dado | Tipo | Significado |
+| Data | Type | Meaning |
 |---|---|---|
-| `Col` | cor por canto (FLOAT_COLOR) | cor da paleta (linear); no toon exportado, o alfa é a espessura do contorno |
-| `role` | int por face | índice do papel em `Palette.roles` |
-| `fine` | int por face | 1 em peças pequenas, que ficam sem contorno toon |
-| `part` | int por face | índice em `obj["parts"]` (nomes separados por vírgula; `""` = sem marca) |
-| `outline` | float por face | fator de espessura do contorno (1 = cheio) |
-| slots de material | — | as chaves usadas: `"base"` e as do projeto (`"glow"`, `"eye"`...) |
+| `Col` | corner colour (FLOAT_COLOR) | palette colour (linear); in an exported toon mesh, the alpha is the outline thickness |
+| `role` | face int | index of the role in `Palette.roles` |
+| `fine` | face int | 1 on small parts, which get no toon outline |
+| `part` | face int | index into `obj["parts"]` (comma-separated names; `""` = untagged) |
+| `outline` | face float | outline thickness factor (1 = full) |
+| material slots | — | the keys used: `"base"` and the project's own (`"glow"`, `"eye"`...) |
 
-Nomes de material que a Godot remapeia: `SK_Atlas`, `SK_Toon`, `SK_Outline`, `Emit_<chave>`.
+Material names Godot remaps: `SK_Atlas`, `SK_Toon`, `SK_Outline`, `Emit_<key>`.
 
-**Builds reproduzíveis:** a malha sai triangulada (quads pelo método "beauty", n-gons por
-"ear clip"), com cada face começando no vértice de menor posição e os elementos em ordem
-canônica. O chanfro do Blender cria faces numa ordem que muda de um processo para outro; sem
-isso, dois builds davam a mesma forma em ordem diferente. Resta uma variação rara em peças que
-se sobrepõem exatamente: a triangulação escondida pode mudar, mas os renders saem idênticos.
+**Reproducible builds:** the mesh comes out triangulated (quads by the "beauty" method, n-gons
+by "ear clip"), with each face starting at its lowest-position vertex and the elements in
+canonical order. Blender's bevel creates faces in an order that changes from one process to
+the next; without this, two builds gave the same shape in a different order. One rare
+variation remains in parts that overlap exactly: the hidden triangulation may change, but the
+renders come out identical.
 
 ## Godot
 
-1. Exportar com `godot/export.py`: GLB com câmeras, extras e blend shapes; `lights.json`; os
-   `.import` da primeira vez (troca de materiais, LOD automático desligado, atlas sem
-   compressão nem mipmaps).
-2. `install(projeto, atlas="res://.../atlas.png")` copia shaders, materiais e o `lights.gd`.
-   Também dá para rodar fora do Blender:
-   `python3 -m stylekit.godot.install /caminho/projeto --atlas res://.../atlas.png`.
-3. Na Godot, `const Lights = preload("res://stylekit/lights.gd")` recria ambiente, sol e luzes
-   com a conversão calibrada (sol × 1/π, ambiente 1,0, 0,0115 por watt, alcance 6 m).
+1. Export with `godot/export.py`: GLB with cameras, extras and blend shapes; `lights.json`; the
+   first-time `.import` files (material remapping, automatic LOD off, atlas without
+   compression or mipmaps).
+2. `install(project, atlas="res://.../atlas.png", toon=settings)` copies the shaders and
+   `lights.gd`, and writes the materials (`toon.tres` with the toon settings). It also runs
+   outside Blender (with the default toon settings):
+   `python3 -m stylekit.godot.install /path/to/project --atlas res://.../atlas.png`.
+3. In Godot, `const Lights = preload("res://stylekit/lights.gd")` recreates the environment,
+   sun and lights with the calibrated conversion (sun × 1/π, ambient 1.0, 0.0115 per watt,
+   6 m range).
 
-Os valores do toon (faixas 0,45/0,75/1,0, limiares 0,22/0,6, contorno de 2 cm, cor `#2B1D16`)
-estão **fixos** nos dois lados: `styles/toon.py` e `godot/src/*.gdshader`. Se mudar um, mude
-o outro.
+### Toon settings
 
-## Desenvolvimento
+The toon look lives in one place, `ToonSettings`. Pass the same object to `Toon` (Blender) and
+to `install()` (Godot):
 
-O ambiente usa [uv](https://docs.astral.sh/uv/) com Python 3.13 e o `bpy` 5.3.1 do PyPI (o
-Blender empacotado como módulo). Os testes rodam sem abrir o Blender:
+```python
+from stylekit.toon_settings import ToonSettings
+
+look = ToonSettings(mid_level=0.7, outline=0.03, outline_color="#1E1A2B")
+style = Toon(palette, emissive, settings=look)
+# ... build and export ...
+install("/path/to/godot_project", toon=look)
+```
+
+The defaults are brightness levels 0.45/0.75/1.0, light thresholds 0.22/0.6, a 2 cm outline
+and colour `#2B1D16`. They are also the shader uniform defaults, and a test checks that both
+match. Rules:
+
+- One toon look per `.blend`: the `SK_Toon`/`SK_Outline` materials are shared by name, and
+  building with other settings when they already exist raises `ValueError`. Edits made to
+  those materials by hand in Blender aren't detected.
+- One `toon.tres` per Godot project: the last `install()` wins.
+- `ambient_lum` (default 0.11) is an `install()` argument, not part of the look: it stands in
+  for the world light Blender adds to the light level, and depends on the scene.
+
+## Development
+
+The environment uses [uv](https://docs.astral.sh/uv/) with Python 3.13 and `bpy` 5.3.1 from
+PyPI (Blender packaged as a module). The tests run without opening Blender:
 
 ```bash
-uv sync                 # cria .venv (o wheel do bpy tem algumas centenas de MB)
-uv run pytest           # testes (os da Godot são pulados se a godot não estiver no PATH)
+uv sync                 # creates .venv (the bpy wheel is a few hundred MB)
+uv run pytest           # tests (the Godot ones are skipped if godot isn't on PATH)
 uv run ruff check .     # lint
 ```
 
-Os testes da Godot rodam em headless, que usa um renderizador falso e **não compila
-shaders**. Mudanças em `godot/src/*.gdshader` precisam ser conferidas numa janela de verdade.
-No projeto `3d_modeling`, isso é feito com `godot_test/tools/capture.gd`.
+The Godot tests run headless, which uses a dummy renderer and **doesn't compile shaders**.
+Changes to `godot/src/*.gdshader` must be checked in a real window.
 
-## Limites conhecidos
+## Known limits
 
-- `ambient_lum = 0.11` no shader toon depende da luz de ambiente da cena de teste.
-- O contorno tem espessura fixa em metros e não se adapta à distância da câmera.
-- O `rogue_extract` usa outra convenção de paleta (`palette.png` 8×8 desenhada à mão). Ainda
-  não foi migrado.
+- `ambient_lum` is calibrated by hand for each scene (see Toon settings).
+- The outline has a fixed thickness in metres and doesn't adapt to the camera distance.
 
-## Licença
+## License
 
-MIT. Veja `LICENSE`.
+MIT. See `LICENSE`.

@@ -6,9 +6,17 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
 render_priority = 0
 shader = ExtResource("2_outline")
+shader_parameter/outline_color = Color({outline_r}, {outline_g}, {outline_b}, 1)
+shader_parameter/thickness = {thickness}
 
 [resource]
 resource_name = "SK_Toon"
 render_priority = 0
 next_pass = SubResource("ShaderMaterial_outline")
 shader = ExtResource("1_toon")
+shader_parameter/floor_level = {floor_level}
+shader_parameter/mid_level = {mid_level}
+shader_parameter/high_level = {high_level}
+shader_parameter/threshold_mid = {threshold_mid}
+shader_parameter/threshold_high = {threshold_high}
+shader_parameter/ambient_lum = {ambient_lum}

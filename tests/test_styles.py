@@ -1,6 +1,6 @@
 import bpy
 import pytest
-from figure import HEAD_SCALE, build, style
+from figure import EMISSIVE, HEAD_SCALE, build, palette, style
 
 from stylekit.styles import atlas as atlas_mod
 from stylekit.styles import toon as toon_mod
@@ -33,7 +33,7 @@ def test_toon_returns_mesh_and_outline_without_fine_faces():
     assert hull["outline"] and hull.data.materials[0].name == "SK_Outline"
     assert hull.data.materials[0].use_backface_culling
     push = hull.modifiers["Outline"]
-    assert push.type == "DISPLACE" and push.strength == pytest.approx(-toon_mod.OUTLINE)
+    assert push.type == "DISPLACE" and push.strength == pytest.approx(-toon_mod.ToonSettings().outline)
     weights = {round(g.weight, 4) for v in hull.data.vertices for g in v.groups}
     assert round(HEAD_SCALE, 4) in weights and 1.0 in weights
 
@@ -48,3 +48,25 @@ def test_materials_are_reused_by_name():
     build(style("toon"), "a")
     build(style("toon"), "b")
     assert len([m for m in bpy.data.materials if m.name.startswith("SK_Toon")]) == 1
+
+
+def test_toon_settings_shape_the_materials_and_the_hull():
+    settings = toon_mod.ToonSettings(floor_level=0.3, mid_level=0.6, threshold_mid=0.3, threshold_high=0.7,
+                                     outline=0.035, outline_color="#102030")
+    st = toon_mod.Toon(palette(), EMISSIVE, settings=settings)
+    _, hull = build(st)
+    ramp = next(n for n in bpy.data.materials["SK_Toon"].node_tree.nodes if n.bl_idname == "ShaderNodeValToRGB")
+    stops = [v for el in ramp.color_ramp.elements for v in (el.position, el.color[0])]
+    assert stops == pytest.approx([v for band in settings.bands for v in band])
+    assert hull.modifiers["Outline"].strength == pytest.approx(-0.035)
+    emit = next(n for n in hull.data.materials[0].node_tree.nodes if n.bl_idname == "ShaderNodeEmission")
+    assert tuple(emit.inputs["Color"].default_value)[:3] == pytest.approx(st.palette.rgb("#102030"))
+
+
+def test_toon_settings_must_agree_within_a_blend():
+    build(style("toon"), "a")
+    build(toon_mod.Toon(palette(), EMISSIVE, settings=toon_mod.ToonSettings()), "b")  # same look: reused
+    with pytest.raises(ValueError, match="SK_Toon"):
+        build(toon_mod.Toon(palette(), EMISSIVE, settings=toon_mod.ToonSettings(mid_level=0.7)), "c")
+    with pytest.raises(ValueError, match="SK_Outline"):
+        build(toon_mod.Toon(palette(), EMISSIVE, settings=toon_mod.ToonSettings(outline_color="#000000")), "d")

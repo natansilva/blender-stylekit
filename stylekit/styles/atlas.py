@@ -1,7 +1,7 @@
 """Atlas style — low poly, flat shading, one material sampling a palette atlas of flat cells.
 
-The atlas is 128×128 with 8×8 cells of 16 px, one per palette role in Palette.roles order
-(rogue_extract's scheme), filtered with nearest. Each face's UVs sit at the centre of its cell.
+The atlas is 128×128 with 8×8 cells of 16 px, one per palette role in Palette.roles order,
+filtered with nearest. Each face's UVs sit at the centre of its cell.
 Faces of toned roles pick their dark/base/light cell from the face normal (dark underneath,
 light on top), plus a little randomness for organic roles, seeded from the face position so it
 never touches the shape RNG and repeats from build to build.

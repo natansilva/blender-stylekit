@@ -2,7 +2,9 @@
 
 Shading: Diffuse → Shader to RGB → constant colour ramp (3 bands) × vertex colour, emitted.
 Shader to RGB is EEVEE-only and is not exported by glTF: in Godot the toon shader in
-stylekit/godot does the same (keep BANDS and the outline settings in step with it).
+stylekit/godot does the same, with the same ToonSettings (stylekit.godot.install writes them).
+One toon look per .blend: the materials are shared by name, so building with other settings
+when they already exist raises ValueError.
 Outline: a second object with a copy of the mesh, normals reversed and pushed out by a fixed
 thickness in metres (Displace), with a back-face-culled dark material. It casts no shadow,
 skips faces flagged "fine" (they would vanish under the shell), takes each face's "outline"
@@ -12,15 +14,19 @@ import bmesh
 import bpy
 
 from stylekit.materials import material_map
+from stylekit.toon_settings import ToonSettings
 
-BANDS = [(0.0, 0.45), (0.22, 0.75), (0.6, 1.0)]  # (light level, brightness multiplier)
-OUTLINE = 0.02  # metres, the same at every camera distance
-OUTLINE_COLOR = "#2B1D16"
+__all__ = ["Toon", "ToonSettings"]
+
+_TOL = 1e-6  # colour ramp and socket values are stored as float32
 
 
 class Toon:
-    def __init__(self, palette, emissive_table, no_outline=(), detail=2.0, subdiv_add=1, noise_mult=0.35):
-        """`no_outline`: name prefixes of objects without an outline (e.g. terrain)."""
+    def __init__(self, palette, emissive_table, no_outline=(), detail=2.0, subdiv_add=1, noise_mult=0.35,
+                 settings=None):
+        """`no_outline`: name prefixes of objects without an outline (e.g. terrain).
+        `settings`: the ToonSettings (defaults when None)."""
+        self.settings = settings or ToonSettings()
         self.palette = palette
         self.emissive_table = emissive_table
         self.no_outline = tuple(no_outline)
@@ -28,7 +34,13 @@ class Toon:
 
     def toon_material(self):
         if "SK_Toon" in bpy.data.materials:
-            return bpy.data.materials["SK_Toon"]
+            mat = bpy.data.materials["SK_Toon"]
+            ramp = next((n for n in mat.node_tree.nodes if n.bl_idname == "ShaderNodeValToRGB"), None)
+            stops = [(el.position, el.color[0]) for el in ramp.color_ramp.elements] if ramp else []
+            if len(stops) != len(self.settings.bands) or any(
+                    abs(a - c) > _TOL or abs(b - d) > _TOL for (a, b), (c, d) in zip(stops, self.settings.bands)):
+                raise ValueError(f"SK_Toon already exists with other bands {stops}; one toon look per .blend")
+            return mat
         mat = bpy.data.materials.new("SK_Toon")
         nt = mat.node_tree
         nt.nodes.clear()
@@ -37,9 +49,9 @@ class Toon:
         ramp = nt.nodes.new("ShaderNodeValToRGB")
         ramp.color_ramp.interpolation = "CONSTANT"
         els = ramp.color_ramp.elements
-        while len(els) < len(BANDS):
+        while len(els) < len(self.settings.bands):
             els.new(0.5)
-        for el, (pos, k) in zip(els, BANDS):
+        for el, (pos, k) in zip(els, self.settings.bands):
             el.position = pos
             el.color = (k, k, k, 1.0)
         col = nt.nodes.new("ShaderNodeVertexColor")
@@ -61,14 +73,20 @@ class Toon:
         return mat
 
     def outline_material(self):
+        color = self.palette.rgb(self.settings.outline_color)
         if "SK_Outline" in bpy.data.materials:
-            return bpy.data.materials["SK_Outline"]
+            mat = bpy.data.materials["SK_Outline"]
+            emit = next((n for n in mat.node_tree.nodes if n.bl_idname == "ShaderNodeEmission"), None)
+            have = tuple(emit.inputs["Color"].default_value)[:3] if emit else ()
+            if len(have) != 3 or any(abs(a - b) > _TOL for a, b in zip(have, color)):
+                raise ValueError(f"SK_Outline already exists with another colour {have}; one toon look per .blend")
+            return mat
         mat = bpy.data.materials.new("SK_Outline")
         mat.use_backface_culling = True
         nt = mat.node_tree
         nt.nodes.clear()
         emit = nt.nodes.new("ShaderNodeEmission")
-        emit.inputs["Color"].default_value = (*self.palette.rgb(OUTLINE_COLOR), 1.0)
+        emit.inputs["Color"].default_value = (*color, 1.0)
         out = nt.nodes.new("ShaderNodeOutputMaterial")
         nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
         return mat
@@ -114,7 +132,7 @@ class Toon:
         push = hull.modifiers.new("Outline", "DISPLACE")
         push.direction = "NORMAL"
         push.mid_level = 0.0
-        push.strength = -OUTLINE  # normals point inwards now, so negative pushes the shell out
+        push.strength = -self.settings.outline  # normals point inwards now, so negative pushes the shell out
         push.vertex_group = "outline"
         hull.visible_shadow = False
         hull["outline"] = True

@@ -1,37 +1,51 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em
-[SemVer](https://semver.org/lang/pt-BR/). Antes da 1.0, a API pode mudar entre versões 0.x.
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[SemVer](https://semver.org/). Before 1.0, the API may change between 0.x versions.
 
-## [Não lançado]
+## [Unreleased]
 
-### Alterado
+### Added
 
-- **Quebra compatibilidade:** saem os prefixos dos testes iniciais ("estilo 2" e "estilo 5").
-  Materiais (e a imagem do atlas) `S2_Atlas`, `S5_Toon` e `S5_Outline` passam a `SK_Atlas`,
-  `SK_Toon` e `SK_Outline`; os arquivos da Godot passam a `toon.gdshader`, `outline.gdshader`,
-  `toon.tres` e `atlas.tres` (de `atlas.tres.template`). Para migrar um projeto Godot:
-  1. apague de `res://stylekit/` os `s5_*` e o `s2_atlas.tres` (e os `.uid` deles) e rode
-     `install()` de novo;
-  2. apague os `*.glb.import` existentes, porque `write_glb_import` não sobrescreve um que já
-     existe, e reexporte com o mapa de materiais novo (`{"SK_Toon": "res://stylekit/toon.tres", ...}`);
-  3. troque qualquer referência a `res://stylekit/s5_toon.tres` ou `s2_atlas.tres` pelos
-     caminhos novos.
-- README: o jeito recomendado de importar no Blender passa a ser um script de startup que põe
-  o repositório no `sys.path`, no lugar do link simbólico.
+- `ToonSettings` (`stylekit/toon_settings.py`): the toon look (brightness levels, light
+  thresholds, outline thickness and colour) in one place, passed to `Toon(settings=...)` and to
+  `install(toon=...)`. `install()` also takes `ambient_lum`.
+
+### Changed
+
+- **Breaking:** `install()` now writes `res://stylekit/toon.tres` from `toon.tres.template`,
+  with every shader parameter set; `toon.tres` is no longer in `install.FILES`. The
+  `BANDS`, `OUTLINE` and `OUTLINE_COLOR` constants of `stylekit.styles.toon` are gone (use
+  `ToonSettings`); the outline colour must be a hex (`"#RRGGBB"`), not a palette role.
+  Building a toon asset with other settings than the `SK_Toon`/`SK_Outline` already in the
+  `.blend` raises `ValueError`.
+- **Breaking:** the prefixes from the early experiments ("style 2" and "style 5") are gone.
+  Materials (and the atlas image) `S2_Atlas`, `S5_Toon` and `S5_Outline` become `SK_Atlas`,
+  `SK_Toon` and `SK_Outline`; the Godot files become `toon.gdshader`, `outline.gdshader`,
+  `toon.tres` and `atlas.tres` (from `atlas.tres.template`). To migrate a Godot project:
+  1. delete the `s5_*` files and `s2_atlas.tres` (and their `.uid` files) from
+     `res://stylekit/` and run `install()` again;
+  2. delete the existing `*.glb.import` files, because `write_glb_import` doesn't overwrite
+     one that already exists, and re-export with the new material map
+     (`{"SK_Toon": "res://stylekit/toon.tres", ...}`);
+  3. replace any reference to `res://stylekit/s5_toon.tres` or `s2_atlas.tres` with the new
+     paths.
+- README: the recommended way to import in Blender is now a startup script that puts the
+  repository on `sys.path`, instead of a symlink.
+- Documentation (README, CHANGELOG, CLAUDE.md) is now in English.
 
 ## [0.1.0] - 2026-12-18
 
-### Adicionado
+### Added
 
-- `Palette`: papéis de cor com tons escuro e claro, na ordem fixa do atlas.
-- `MeshBuilder`: blocos (chanfrados ou arredondados), cilindros, icosferas, torno, prismas,
-  tubos, anéis e garras, com peças marcadas (`tag`), espessura de contorno por região
-  (`outline_scale`) e malhas trianguladas em ordem canônica (builds reproduzíveis).
-- Estilos `Atlas` (paleta em textura com tons pela normal) e `Toon` (cel-shading e contorno de
-  casca invertida).
-- `add_expressions`: expressões faciais como shape keys.
-- Exportação para a Godot 4: GLB, `lights.json`, arquivos `.import`, alfa do contorno; shaders
-  toon e de contorno, materiais e carregador de luzes calibrado; `install()`.
-- `tools/fingerprint.py`: impressão digital da geometria de um `.blend`.
-- Testes com o `bpy` do PyPI (`uv run pytest`).
+- `Palette`: colour roles with dark and light tones, in the fixed atlas order.
+- `MeshBuilder`: blocks (chamfered or rounded), cylinders, icospheres, lathe, prisms, tubes,
+  rings and claws, with tagged parts (`tag`), per-region outline thickness (`outline_scale`)
+  and triangulated meshes in canonical order (reproducible builds).
+- `Atlas` (palette texture with tones by normal) and `Toon` (cel shading and inverted-hull
+  outline) styles.
+- `add_expressions`: facial expressions as shape keys.
+- Export to Godot 4: GLB, `lights.json`, `.import` files, outline alpha; toon and outline
+  shaders, materials and a calibrated lights loader; `install()`.
+- `tools/fingerprint.py`: geometry fingerprint of a `.blend`.
+- Tests with `bpy` from PyPI (`uv run pytest`).

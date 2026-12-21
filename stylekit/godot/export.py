@@ -1,6 +1,6 @@
 """Export stylekit meshes from Blender to a Godot 4 project (glTF binary + import settings).
 
-What a Godot project needs, as learned in the godot_test project:
+What a Godot project needs:
 - GLB with vertex colours exported by name ("Col"; the default mode is unreliable), object
   custom properties as extras (Godot reads them as node meta "extras"), shape keys as blend
   shapes; meshes must have no modifiers left, or their shape keys are lost.
