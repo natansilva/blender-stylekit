@@ -3,8 +3,8 @@
 Ferramentas para criar assets de jogo low poly **por código** no Blender 5.3 (`bpy`/`bmesh`)
 em dois estilos, e levá-los para a Godot 4:
 
-- **atlas** (estilo 2): sombreamento flat e uma textura de paleta com células lisas;
-- **toon** (estilo 5): cel-shading em 3 faixas e contorno de casca invertida.
+- **atlas**: sombreamento flat e uma textura de paleta com células lisas;
+- **toon**: cel-shading em 3 faixas e contorno de casca invertida.
 
 O pacote Python se chama `stylekit`. Ele não traz cores, modelos nem cenas: cada projeto passa
 a sua paleta, a tabela de emissivos e as formas. Um exemplo completo (uma cena com casa,
@@ -69,7 +69,7 @@ o pacote pode ser uma dependência normal: `uv add git+<url>@v0.1.0`.
 | `styles/toon.py` | `Toon(palette, emissivos, no_outline=...)`: `mb_kwargs` e `finish(mb, nome)` (malha + contorno) |
 | `godot/export.py` | `export_glb`, `write_outline_alpha`, `write_lights`, `write_glb_import`, `write_atlas_import`, `save_image` |
 | `godot/install.py` | `install(projeto_godot, atlas=...)`: copia `godot/src` para `res://stylekit/` |
-| `godot/src/` | `s5_toon.gdshader`, `s5_outline.gdshader`, `s5_toon.tres`, `s2_atlas.tres.template`, `lights.gd` |
+| `godot/src/` | `toon.gdshader`, `outline.gdshader`, `toon.tres`, `atlas.tres.template`, `lights.gd` |
 | `tools/fingerprint.py` | Impressão digital da geometria de um `.blend`, para provar que uma mudança de código não mudou o resultado |
 
 ## Uso mínimo
@@ -105,7 +105,7 @@ leem:
 | `outline` | float por face | fator de espessura do contorno (1 = cheio) |
 | slots de material | — | as chaves usadas: `"base"` e as do projeto (`"glow"`, `"eye"`...) |
 
-Nomes de material que a Godot remapeia: `S2_Atlas`, `S5_Toon`, `S5_Outline`, `Emit_<chave>`.
+Nomes de material que a Godot remapeia: `SK_Atlas`, `SK_Toon`, `SK_Outline`, `Emit_<chave>`.
 
 **Builds reproduzíveis:** a malha sai triangulada (quads pelo método "beauty", n-gons por
 "ear clip"), com cada face começando no vértice de menor posição e os elementos em ordem

@@ -1,4 +1,4 @@
-// Style 5 cel shading, matching Blender's Diffuse -> Shader to RGB -> constant ramp:
+// Toon cel shading, matching Blender's Diffuse -> Shader to RGB -> constant ramp:
 // brightness 0.45 / 0.75 / 1.0 of the vertex colour, by the luminance of the light that
 // reaches the surface (times 0.8, the grey of Blender's Diffuse BSDF), light colour ignored.
 // Godot runs light() once per light, so the floor is emitted and each light adds the steps

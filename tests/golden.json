@@ -1,13 +1,13 @@
 {
- "atlas:golden": "f0bf16303fe57c46e3516e2df04f79c2183f802dafbb9a8514579cdb2a484164",
+ "atlas:golden": "d9b0629ec37583cd3725dbd410a6aab6ae853560ad52655a6bee45dc574c0f32",
  "atlas:image": "2e275bf1aa201ab1d80e6d49c4ae6193dca9fcdafcc18a3b11215b75f8c52078",
  "atlas:material:Emit_glow": "9e82a53e81582249bb7d7d30eaedb2828f543c770fe08c9542d4210106d58bb2",
- "atlas:material:S2_Atlas": "8434f510781d03aaa454f0fbc7221cd35bfae57b895f12bb48af32eeb1fee7a0",
+ "atlas:material:SK_Atlas": "8434f510781d03aaa454f0fbc7221cd35bfae57b895f12bb48af32eeb1fee7a0",
  "plain:jitter_detail_soft": "d11180a7dcc34525efb3f659d1c992197868c83ca79974d02411d590f2277cb4",
  "plain:material:Plain": "f0493cb12415b01a572332c259ff615501bf269819e6f446e16f7a054a8bf2c0",
- "toon:golden": "ba69322c50492f391e87ee2d91d858df34e9dea0b99fefc0cdb7e6f1f19dc15f",
- "toon:golden_outline": "38495228e46a53c9f96b9fcd6b8d5ab749cf05b3232cc14f314617fd43ca86ef",
+ "toon:golden": "f1c0fb12aca08a46d2ab392e05a652b12a11115a9da210bd65ef402ef881666c",
+ "toon:golden_outline": "7a3b5ea9827db969534acd41a49f3d58cd561042634f7dd077248f7d570aadb2",
  "toon:material:Emit_glow": "9e82a53e81582249bb7d7d30eaedb2828f543c770fe08c9542d4210106d58bb2",
- "toon:material:S5_Outline": "c98a9b5ddaddbbc44e1948eb2a904f137ff28eeff6d202f58f43da008abc1075",
- "toon:material:S5_Toon": "981e1146dbe82d80d07ff226c73475844d280d960d987680be677a85a3fc01d1"
+ "toon:material:SK_Outline": "c98a9b5ddaddbbc44e1948eb2a904f137ff28eeff6d202f58f43da008abc1075",
+ "toon:material:SK_Toon": "981e1146dbe82d80d07ff226c73475844d280d960d987680be677a85a3fc01d1"
 }

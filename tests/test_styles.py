@@ -30,7 +30,7 @@ def test_toon_returns_mesh_and_outline_without_fine_faces():
     obj, hull = build(style("toon"))
     fine = sum(d.value for d in obj.data.attributes["fine"].data)
     assert len(hull.data.polygons) == len(obj.data.polygons) - fine
-    assert hull["outline"] and hull.data.materials[0].name == "S5_Outline"
+    assert hull["outline"] and hull.data.materials[0].name == "SK_Outline"
     assert hull.data.materials[0].use_backface_culling
     push = hull.modifiers["Outline"]
     assert push.type == "DISPLACE" and push.strength == pytest.approx(-toon_mod.OUTLINE)
@@ -47,4 +47,4 @@ def test_toon_no_outline_prefix():
 def test_materials_are_reused_by_name():
     build(style("toon"), "a")
     build(style("toon"), "b")
-    assert len([m for m in bpy.data.materials if m.name.startswith("S5_Toon")]) == 1
+    assert len([m for m in bpy.data.materials if m.name.startswith("SK_Toon")]) == 1

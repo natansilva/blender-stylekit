@@ -1,4 +1,4 @@
-"""Style 5 — toon/cel shading with inverted-hull outlines.
+"""Toon style — cel shading with inverted-hull outlines.
 
 Shading: Diffuse → Shader to RGB → constant colour ramp (3 bands) × vertex colour, emitted.
 Shader to RGB is EEVEE-only and is not exported by glTF: in Godot the toon shader in
@@ -27,9 +27,9 @@ class Toon:
         self.mb_kwargs = {"detail": detail, "subdiv_add": subdiv_add, "noise_mult": noise_mult}
 
     def toon_material(self):
-        if "S5_Toon" in bpy.data.materials:
-            return bpy.data.materials["S5_Toon"]
-        mat = bpy.data.materials.new("S5_Toon")
+        if "SK_Toon" in bpy.data.materials:
+            return bpy.data.materials["SK_Toon"]
+        mat = bpy.data.materials.new("SK_Toon")
         nt = mat.node_tree
         nt.nodes.clear()
         diffuse = nt.nodes.new("ShaderNodeBsdfDiffuse")
@@ -61,9 +61,9 @@ class Toon:
         return mat
 
     def outline_material(self):
-        if "S5_Outline" in bpy.data.materials:
-            return bpy.data.materials["S5_Outline"]
-        mat = bpy.data.materials.new("S5_Outline")
+        if "SK_Outline" in bpy.data.materials:
+            return bpy.data.materials["SK_Outline"]
+        mat = bpy.data.materials.new("SK_Outline")
         mat.use_backface_culling = True
         nt = mat.node_tree
         nt.nodes.clear()

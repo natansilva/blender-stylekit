@@ -1,4 +1,4 @@
-// Style 5 outline: inverted hull drawn as a second pass. Thickness per vertex comes from the
+// Toon outline: inverted hull drawn as a second pass. Thickness per vertex comes from the
 // alpha of the vertex colour (0 on small parts, 0.35 on the head, 1 on the body); blend
 // shapes are applied before this, so the outline follows facial expressions.
 shader_type spatial;

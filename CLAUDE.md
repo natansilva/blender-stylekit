@@ -23,7 +23,7 @@ Godot são pulados sem a `godot` no PATH e não compilam shaders (headless).
   loops. `tests/test_determinism.py` confere isso entre processos.
 - **Valores do toon em dois lugares.** `stylekit/styles/toon.py` (BANDS, OUTLINE, OUTLINE_COLOR)
   e `stylekit/godot/src/*.gdshader` precisam bater. Se mudar um, mude o outro.
-- **Nomes de material** (`S2_Atlas`, `S5_Toon`, `S5_Outline`, `Emit_<chave>`) são usados pelos
+- **Nomes de material** (`SK_Atlas`, `SK_Toon`, `SK_Outline`, `Emit_<chave>`) são usados pelos
   `.import` da Godot. Não renomeie sem atualizar os consumidores.
 - **`godot/src` é a única cópia a editar.** Os projetos recebem cópias pelo `install()`.
 - O pacote não pode depender de nada além do que vem com o Blender. Dependências só no grupo

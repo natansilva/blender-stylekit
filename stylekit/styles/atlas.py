@@ -1,4 +1,4 @@
-"""Style 2 — low poly, flat shading, one material sampling a palette atlas of flat cells.
+"""Atlas style — low poly, flat shading, one material sampling a palette atlas of flat cells.
 
 The atlas is 128×128 with 8×8 cells of 16 px, one per palette role in Palette.roles order
 (rogue_extract's scheme), filtered with nearest. Each face's UVs sit at the centre of its cell.
@@ -28,11 +28,11 @@ class Atlas:
         self.mb_kwargs = {"chamfer": chamfer}
 
     def atlas_image(self):
-        """The palette atlas as a Blender image "S2_Atlas" (generated, not saved to disk)."""
-        if "S2_Atlas" in bpy.data.images:
-            return bpy.data.images["S2_Atlas"]
+        """The palette atlas as a Blender image "SK_Atlas" (generated, not saved to disk)."""
+        if "SK_Atlas" in bpy.data.images:
+            return bpy.data.images["SK_Atlas"]
         size = CELL * GRID
-        img = bpy.data.images.new("S2_Atlas", size, size, alpha=False)
+        img = bpy.data.images.new("SK_Atlas", size, size, alpha=False)
         px = [0.0, 0.0, 0.0, 1.0] * size * size
         for i, role in enumerate(self.palette.roles):
             cx, cy = i % GRID, i // GRID
@@ -46,9 +46,9 @@ class Atlas:
         return img
 
     def material(self):
-        if "S2_Atlas" in bpy.data.materials:
-            return bpy.data.materials["S2_Atlas"]
-        mat = bpy.data.materials.new("S2_Atlas")
+        if "SK_Atlas" in bpy.data.materials:
+            return bpy.data.materials["SK_Atlas"]
+        mat = bpy.data.materials.new("SK_Atlas")
         nt = mat.node_tree
         bsdf = nt.nodes["Principled BSDF"]
         bsdf.inputs["Roughness"].default_value = 0.85

@@ -47,10 +47,10 @@ def test_glb_keeps_colours_extras_and_blend_shapes(tmp_path):
 def test_import_files_are_written_once(tmp_path):
     glb = str(tmp_path / "scene.glb")
     glb_import = Path(glb + ".import")
-    gx.write_glb_import(glb, "res://a/scene.glb", {"S5_Toon": "res://stylekit/s5_toon.tres"}, tangents=False)
+    gx.write_glb_import(glb, "res://a/scene.glb", {"SK_Toon": "res://stylekit/toon.tres"}, tangents=False)
     text = glb_import.read_text()
     assert "meshes/generate_lods=false" in text and "meshes/ensure_tangents=false" in text
-    assert '"use_external/path": "res://stylekit/s5_toon.tres"' in text
+    assert '"use_external/path": "res://stylekit/toon.tres"' in text
     glb_import.write_text("owned by godot")
     gx.write_glb_import(glb, "res://a/scene.glb", {}, tangents=True)
     assert glb_import.read_text() == "owned by godot"

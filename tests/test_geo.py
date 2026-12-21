@@ -12,7 +12,7 @@ def test_attribute_contract():
     for name in ("role", "fine", "part", "outline"):
         assert me.attributes[name].domain == "FACE"
     assert obj["parts"].split(",") == ["", "brow"]
-    assert [s.material.name for s in obj.material_slots] == ["S2_Atlas", "Emit_glow"]
+    assert [s.material.name for s in obj.material_slots] == ["SK_Atlas", "Emit_glow"]
 
 
 def test_meshes_are_triangulated():
