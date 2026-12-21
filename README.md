@@ -176,8 +176,6 @@ broken `godot/src/*.gdshader` still passes them. Check every shader change by ha
    ```python
    import sys
 
-   import bpy  # noqa: F401  (outside Blender, the PyPI bpy must load before bmesh/mathutils)
-
    from stylekit.geo import MeshBuilder, T
    from stylekit.godot.export import export_glb, write_glb_import, write_outline_alpha
    from stylekit.godot.install import install

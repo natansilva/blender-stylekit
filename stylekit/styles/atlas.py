@@ -9,8 +9,10 @@ never touches the shape RNG and repeats from build to build.
 import random
 import zlib
 
+import bpy  # first: outside Blender, importing bpy is what registers bmesh and mathutils
+
+# isort: split
 import bmesh
-import bpy
 
 from stylekit.materials import material_map
 

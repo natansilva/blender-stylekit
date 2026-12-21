@@ -34,6 +34,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   repository on `sys.path`, instead of a symlink.
 - Documentation (README, CHANGELOG, CLAUDE.md) is now in English.
 
+### Fixed
+
+- With the PyPI `bpy`, outside Blender, `stylekit.geo`, `stylekit.styles.atlas`,
+  `stylekit.styles.toon` and `stylekit.expressions` failed to import unless `bpy` was imported
+  first (`No module named 'bmesh'`).
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

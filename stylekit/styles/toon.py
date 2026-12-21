@@ -10,8 +10,10 @@ thickness in metres (Displace), with a back-face-culled dark material. It casts 
 skips faces flagged "fine" (they would vanish under the shell), takes each face's "outline"
 factor through a vertex group, and is tagged obj["outline"] so metrics can count it apart.
 """
+import bpy  # first: outside Blender, importing bpy is what registers bmesh and mathutils
+
+# isort: split
 import bmesh
-import bpy
 
 from stylekit.materials import material_map
 from stylekit.toon_settings import ToonSettings

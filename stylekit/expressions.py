@@ -6,6 +6,7 @@ vertical scale, applied in the head's frame (`head`: the head's world matrix) ar
 centre, or around its top/bottom edge when pivot is "top"/"bottom" (eyelids grow from their
 edge). Every expression starts at 0: the game blends them in.
 """
+import bpy  # noqa: F401 - first: outside Blender, importing bpy is what registers mathutils
 from mathutils import Vector
 
 from stylekit.geo import R, S, T

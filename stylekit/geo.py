@@ -20,8 +20,10 @@ import random
 from contextlib import contextmanager
 from itertools import pairwise
 
+import bpy  # first: outside Blender, importing bpy is what registers bmesh and mathutils
+
+# isort: split
 import bmesh
-import bpy
 from mathutils import Matrix, Vector
 
 
