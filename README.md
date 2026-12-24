@@ -64,8 +64,8 @@ the files in your clone.
 
 | Module | What it provides |
 |---|---|
-| `palette.py` | `Palette(base, toned)`: colour roles (sRGB hex), dark/light tones (`role.d`, `role.l`), linear `rgb()`, `index()`, `hex()`. The role order is fixed (the atlas order) and the maximum is 64 |
-| `geo.py` | `MeshBuilder(palette, ...)`: `box` (chamfered or `soft`), `cyl`, `ico`, `lathe`, `prism`, `tube`, `rings`, `claw`; `tag()` and `outline_scale()`; helpers `T`, `R`, `S`, `ortho`, `oval`, `along`, `frame` |
+| `palette.py` | `Palette(base, toned)`: colour roles (sRGB hex), dark/light tones (`role.d`, `role.l`), linear `rgb()`, `index()`, `hex()`. The role order is fixed (the atlas order) and the maximum is 256 (the atlas grows from 128 to 256 px past 64) |
+| `geo.py` | `MeshBuilder(palette, ...)`: `box` (chamfered or `soft`), `cyl`, `ico`, `lathe`, `prism`, `tube`, `rings`, `claw`; `paint()` for faces made by hand; `tag()` and `outline_scale()`; helpers `T`, `R`, `S`, `ortho`, `oval`, `along`, `frame` |
 | `materials.py` | `vertex_color()`, `emissive()`, `material_map(base, emissive_table, palette)` |
 | `expressions.py` | `add_expressions(obj, head, table)`: shape keys built from the tagged parts |
 | `styles/atlas.py` | `Atlas(palette, emissive, organic=...)`: `mb_kwargs` and `finish(mb, name)` |
@@ -122,7 +122,7 @@ renders come out identical.
 
 1. Export with `godot/export.py`: GLB with cameras, extras and blend shapes; `lights.json`; the
    first-time `.import` files (material remapping, automatic LOD off, atlas without
-   compression or mipmaps).
+   compression or mipmaps). A GLB's existing `.import` only gets the materials it lacks.
 2. `install(project, atlas="res://.../atlas.png", toon=settings)` copies the shaders and
    `lights.gd`, and writes the materials (`toon.tres` with the toon settings). It also runs
    outside Blender (with the default toon settings):

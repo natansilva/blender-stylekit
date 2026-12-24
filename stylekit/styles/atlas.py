@@ -1,7 +1,7 @@
 """Atlas style — low poly, flat shading, one material sampling a palette atlas of flat cells.
 
-The atlas is 128×128 with 8×8 cells of 16 px, one per palette role in Palette.roles order,
-filtered with nearest. Each face's UVs sit at the centre of its cell.
+The atlas has cells of 16 px, one per palette role in Palette.roles order, filtered with nearest:
+8×8 cells (128×128) up to 64 roles, 16×16 (256×256) up to 256. Each face's UVs sit at the centre of its cell.
 Faces of toned roles pick their dark/base/light cell from the face normal (dark underneath,
 light on top), plus a little randomness for organic roles, seeded from the face position so it
 never touches the shape RNG and repeats from build to build.
@@ -16,13 +16,15 @@ import bmesh
 
 from stylekit.materials import material_map
 
-CELL, GRID = 16, 8
+CELL = 16
+GRIDS = (8, 16)  # cells per side; a palette uses the smallest one it fits in
 
 
 class Atlas:
     def __init__(self, palette, emissive_table, organic=(), chamfer=1.0):
         """`organic`: roles that get random dark spots (skin, foliage...), not only by normal."""
-        if len(palette.roles) > GRID * GRID:
+        self.grid = next((grid for grid in GRIDS if len(palette.roles) <= grid * grid), None)
+        if self.grid is None:
             raise ValueError("palette has more roles than atlas cells")
         self.palette = palette
         self.emissive_table = emissive_table
@@ -33,11 +35,11 @@ class Atlas:
         """The palette atlas as a Blender image "SK_Atlas" (generated, not saved to disk)."""
         if "SK_Atlas" in bpy.data.images:
             return bpy.data.images["SK_Atlas"]
-        size = CELL * GRID
+        size = CELL * self.grid
         img = bpy.data.images.new("SK_Atlas", size, size, alpha=False)
         px = [0.0, 0.0, 0.0, 1.0] * size * size
         for i, role in enumerate(self.palette.roles):
-            cx, cy = i % GRID, i // GRID
+            cx, cy = i % self.grid, i // self.grid
             c = [int(self.palette.hex(role)[j:j + 2], 16) / 255 for j in (1, 3, 5)]
             for y in range(cy * CELL, (cy + 1) * CELL):
                 for x in range(cx * CELL, (cx + 1) * CELL):
@@ -88,7 +90,7 @@ class Atlas:
             if mb.mat_keys[f.material_index] == "base":
                 role = self.tone(role, f)
             i = roles.index(role)
-            u, v = ((i % GRID) + 0.5) / GRID, ((i // GRID) + 0.5) / GRID
+            u, v = ((i % self.grid) + 0.5) / self.grid, ((i // self.grid) + 0.5) / self.grid
             for loop in f.loops:
                 loop[uv].uv = (u, v)
         mats = material_map(self.material(), self.emissive_table, self.palette)

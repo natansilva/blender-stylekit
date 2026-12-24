@@ -1,28 +1,39 @@
 import bpy
 import pytest
-from figure import EMISSIVE, HEAD_SCALE, build, palette, style
+from figure import BASE, EMISSIVE, HEAD_SCALE, TONED, build, palette, style
 
+from stylekit.palette import Palette
 from stylekit.styles import atlas as atlas_mod
 from stylekit.styles import toon as toon_mod
 
 
-def test_atlas_cells_hold_the_palette_colours():
-    st = style("atlas")
+def _big_palette(roles):
+    """The test figure's palette, filled up to `roles` roles."""
+    extra = {f"c{i}": f"#{i:02X}4080" for i in range(roles - len(palette().roles))}
+    return Palette({**BASE, **extra}, TONED)
+
+
+@pytest.mark.parametrize(("roles", "grid"), [(9, 8), (64, 8), (65, 16), (256, 16)])
+def test_atlas_cells_hold_the_palette_colours(roles, grid):
+    st = style("atlas", _big_palette(roles))
+    assert len(st.palette.roles) == roles and st.grid == grid
     img = st.atlas_image()
-    size = atlas_mod.CELL * atlas_mod.GRID
+    size = atlas_mod.CELL * st.grid
     assert tuple(img.size) == (size, size)
     px = list(img.pixels)
     for i, role in enumerate(st.palette.roles):
-        x = (i % atlas_mod.GRID) * atlas_mod.CELL + atlas_mod.CELL // 2
-        y = (i // atlas_mod.GRID) * atlas_mod.CELL + atlas_mod.CELL // 2
+        x = (i % st.grid) * atlas_mod.CELL + atlas_mod.CELL // 2
+        y = (i // st.grid) * atlas_mod.CELL + atlas_mod.CELL // 2
         k = 4 * (y * size + x)
         want = [int(st.palette.hex(role)[j:j + 2], 16) / 255 for j in (1, 3, 5)]
         assert px[k:k + 3] == pytest.approx(want, abs=1 / 255)
 
 
-def test_atlas_uvs_sit_at_cell_centres():
-    obj = build(style("atlas"))[0]
-    cells = {round(c * atlas_mod.GRID - 0.5, 4) for d in obj.data.uv_layers["UVMap"].data for c in d.uv}
+@pytest.mark.parametrize("roles", [9, 65])
+def test_atlas_uvs_sit_at_cell_centres(roles):
+    st = style("atlas", _big_palette(roles))
+    obj = build(st)[0]
+    cells = {round(c * st.grid - 0.5, 4) for d in obj.data.uv_layers["UVMap"].data for c in d.uv}
     assert all(c == int(c) for c in cells)
 
 

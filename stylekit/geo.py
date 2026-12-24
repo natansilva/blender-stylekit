@@ -116,7 +116,9 @@ class MeshBuilder:
         return max(3, round(segs * self.detail))
 
     # -- colouring -------------------------------------------------------
-    def _paint(self, faces, color, mat, fine=False):
+    def paint(self, faces, color, mat="base", fine=False):
+        """Give faces their colour (palette role), material key and the current tag and outline scale.
+        Every face needs it: the primitives do it, call it for faces made directly in `bm`."""
         if mat not in self.mat_keys:
             self.mat_keys.append(mat)
         idx = self.mat_keys.index(mat)
@@ -161,7 +163,7 @@ class MeshBuilder:
                                   affect="EDGES", clamp_overlap=True)
             verts = [v for v in verts if v.is_valid] + list(res["verts"])
         bmesh.ops.transform(self.bm, verts=verts, matrix=m)
-        self._paint(self._faces_of(verts), color, mat, fine)
+        self.paint(self._faces_of(verts), color, mat, fine)
         return verts
 
     def cyl(self, r, h, m: Matrix, color, segs=8, r_top=None, mat="base"):
@@ -171,7 +173,7 @@ class MeshBuilder:
             radius2=r if r_top is None else r_top, depth=h,
         )["verts"]
         bmesh.ops.transform(self.bm, verts=verts, matrix=m @ T(0, 0, h / 2))
-        self._paint(self._faces_of(verts), color, mat)
+        self.paint(self._faces_of(verts), color, mat)
         return verts
 
     def ico(self, radius, m: Matrix, color, subdiv=1, noise=0.0, mat="base"):
@@ -181,7 +183,7 @@ class MeshBuilder:
         for v in verts:
             v.co *= 1.0 + self.rng.uniform(-noise, noise)
         bmesh.ops.transform(self.bm, verts=verts, matrix=m)
-        self._paint(self._faces_of(verts), color, mat)
+        self.paint(self._faces_of(verts), color, mat)
         return verts
 
     def lathe(self, profile, m: Matrix, colors, segs=8, mat="base"):
@@ -206,7 +208,7 @@ class MeshBuilder:
         bmesh.ops.transform(self.bm, verts=all_verts, matrix=m)
         cols = colors if isinstance(colors, list) else [colors] * len(bands)
         for faces, c in [*zip(bands, cols), (bottom, cols[0]), (top, cols[-1])]:
-            self._paint([f for f in faces if f.is_valid], c, mat)
+            self.paint([f for f in faces if f.is_valid], c, mat)
         return all_verts
 
     def prism(self, points_xz, depth, m: Matrix, color, mat="base"):
@@ -219,7 +221,7 @@ class MeshBuilder:
             j = (i + 1) % n
             faces.append(self.bm.faces.new((front[j], front[i], back[i], back[j])))
         bmesh.ops.transform(self.bm, verts=front + back, matrix=m)
-        self._paint(faces, color, mat)
+        self.paint(faces, color, mat)
         return front + back
 
     def rings(self, rings, m: Matrix, color, mat="base", ragged=0.0, fine=False):
@@ -238,7 +240,7 @@ class MeshBuilder:
         tris = bmesh.ops.triangulate(self.bm, faces=caps)["faces"]
         verts = [v for row in rows for v in row]
         bmesh.ops.transform(self.bm, verts=verts, matrix=m)
-        self._paint(faces + list(tris), color, mat, fine)
+        self.paint(faces + list(tris), color, mat, fine)
         return verts
 
     def tube(self, points, radii, m: Matrix, color, n=7, ref=None, mat="base", ragged=0.0, fine=False):

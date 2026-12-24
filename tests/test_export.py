@@ -4,6 +4,7 @@ import struct
 from pathlib import Path
 
 import bpy
+import pytest
 from figure import HEAD_SCALE, build, style
 from mathutils import Matrix
 
@@ -58,6 +59,38 @@ def test_import_files_are_written_once(tmp_path):
     gx.write_atlas_import(png, "res://a/atlas.png")
     text = Path(png + ".import").read_text()
     assert "compress/mode=0" in text and "mipmaps/generate=false" in text and "detect_3d/compress_to=0" in text
+
+
+@pytest.mark.parametrize("subresources", [
+    '{}',
+    '{\n"materials": {}\n}',
+    '{\n"nodes": {"A": {"x": 1}}\n}',
+    '{\n"materials": {\n"SK_Atlas": {\n"use_external/enabled": false\n}\n}\n}',
+])
+def test_existing_import_gets_only_the_missing_materials(tmp_path, subresources):
+    glb = str(tmp_path / "scene.glb")
+    glb_import = Path(glb + ".import")
+    head, tail = '[remap]\nuid="uid://abc"\n\n[params]\n\nmeshes/generate_lods=true\n', "\ngltf/naming_version=2\n"
+    glb_import.write_text(f"{head}_subresources={subresources}{tail}")
+    materials = {"SK_Atlas": "res://atlas.tres", "SK_New": "res://new.tres"}
+    gx.write_glb_import(glb, "res://a/scene.glb", materials, tangents=False)
+    text = glb_import.read_text()
+    assert text.startswith(head) and text.endswith(tail)
+    found = json.loads(text[len(head) + len("_subresources="):-len(tail)])
+    old = json.loads(subresources)
+    assert found["materials"]["SK_New"]["use_external/path"] == "res://new.tres"
+    assert found["materials"]["SK_Atlas"] == old.get("materials", {}).get("SK_Atlas", {
+        "use_external/enabled": True, "use_external/path": "res://atlas.tres", "use_external/fallback_path": "res://atlas.tres"})
+    assert found.get("nodes") == old.get("nodes")
+    gx.write_glb_import(glb, "res://a/scene.glb", materials, tangents=False)
+    assert glb_import.read_text() == text
+
+
+def test_import_without_subresources_is_refused(tmp_path):
+    glb = str(tmp_path / "scene.glb")
+    Path(glb + ".import").write_text("[remap]\n")
+    with pytest.raises(ValueError, match="SK_New"):
+        gx.write_glb_import(glb, "res://a/scene.glb", {"SK_New": "res://new.tres"}, tangents=False)
 
 
 def test_lights_json(tmp_path):

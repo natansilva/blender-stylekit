@@ -5,8 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+### Added
+
+- `MeshBuilder.paint()`, public: colours faces created directly in `mb.bm`. It was `_paint`.
+- Palettes of up to 256 roles. Past 64, the atlas is 256 px with 16×16 cells instead of 128 px with
+  8×8, so every mesh using that palette has to be exported again. Up to 64, nothing changes.
+
 ### Changed
 
+- `write_glb_import` adds missing materials to an existing `.import`, leaving the rest as it is. A
+  material added to a model used to be ignored by Godot without a warning.
+- `stylekit.styles.atlas.GRID` is gone; the size of the grid is `Atlas.grid`.
 - README: install with `uv` only. For working on the package, reinstall from the clone with
   `uv pip install --target` instead of using a startup script.
 

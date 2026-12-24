@@ -24,7 +24,7 @@ def tone(hex_color: str, k: float) -> str:
 
 
 class Palette:
-    def __init__(self, base: dict, toned: dict, max_roles: int = 64):
+    def __init__(self, base: dict, toned: dict, max_roles: int = 256):
         """`base`: role -> sRGB hex. `toned`: role -> (dark factor, light factor)."""
         self.toned = dict(toned)
         self.colors = dict(base)

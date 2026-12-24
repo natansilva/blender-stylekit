@@ -29,6 +29,19 @@ def test_fine_part_and_outline_layers():
     assert max(outline) == 1.0
 
 
+def test_paint_covers_hand_made_faces():
+    from stylekit.geo import MeshBuilder
+
+    st = style("atlas")
+    mb = MeshBuilder(st.palette, **st.mb_kwargs)
+    verts = [mb.bm.verts.new(p) for p in ((0, 0, 0), (1, 0, 0), (0, 1, 0))]
+    with mb.tag("flap"):
+        mb.paint([mb.bm.faces.new(verts)], "metal")
+    obj = st.finish(mb, "flap")[0]
+    assert _layer(obj.data, "role") == [st.palette.index("metal")]
+    assert obj["parts"].split(",")[_layer(obj.data, "part")[0]] == "flap"
+
+
 def test_soft_box_is_rounded_only_in_soft_styles():
     from stylekit.geo import MeshBuilder, T
 

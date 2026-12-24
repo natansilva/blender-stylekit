@@ -22,6 +22,6 @@ def test_rgb_is_linear_and_accepts_hex():
 
 
 def test_more_roles_than_atlas_cells_is_refused():
-    base = {f"c{i}": "#000000" for i in range(40)}
+    base = {f"c{i}": "#000000" for i in range(200)}
     with pytest.raises(ValueError):
-        Palette(base, {f"c{i}": (0.5, 1.5) for i in range(20)})
+        Palette(base, {f"c{i}": (0.5, 1.5) for i in range(40)})

@@ -83,14 +83,37 @@ def write_lights(scene, path):
         json.dump(out, f, indent=2)
 
 
+def _material_items(materials):
+    return ", ".join(f'"{name}": {{"use_external/enabled": true, "use_external/path": "{mat}", '
+                     f'"use_external/fallback_path": "{mat}"}}' for name, mat in materials.items())
+
+
+def _add_import_materials(path, materials):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    missing = {name: mat for name, mat in materials.items() if f'"{name}": {{' not in text}
+    if not missing:
+        return
+    items = _material_items(missing)
+    for opening, new in (('"materials": {', items), ("_subresources={", f'"materials": {{{items}}}')):
+        before, found, after = text.partition(opening)
+        if found:
+            comma = "" if after.lstrip().startswith("}") else ", "
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(before + found + new + comma + after)
+            return
+    raise ValueError(f"{path}: no _subresources to add {', '.join(missing)} to; delete the file to write it again")
+
+
 def write_glb_import(glb_path, res_path, materials, tangents):
-    """First .import of a GLB (skipped if it exists: Godot owns it afterwards).
+    """First .import of a GLB. Godot owns the file afterwards: if it exists, it only gets the materials it doesn't
+    mention yet, which Godot would otherwise ignore without a warning.
     `materials`: Blender material name -> res:// path of the external Godot material."""
     path = glb_path + ".import"
     if os.path.exists(path):
+        _add_import_materials(path, materials)
         return
-    items = ", ".join(f'"{name}": {{"use_external/enabled": true, "use_external/path": "{mat}", '
-                      f'"use_external/fallback_path": "{mat}"}}' for name, mat in materials.items())
+    items = _material_items(materials)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(f'[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[deps]\n\n'
                 f'source_file="{res_path}"\n\n[params]\n\nmeshes/generate_lods=false\n'
