@@ -62,6 +62,30 @@ def export_glb(path, objects):
         export_animations=False)
 
 
+def export_rigged_glb(path, objects):
+    """Export an armature (first in `objects`), its meshes and every action in the file to a GLB. Modifiers aren't
+    applied, which would drop the shape keys; the armature itself is exported as a skin."""
+    for obj in bpy.context.scene.objects:
+        obj.select_set(obj in objects)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.export_scene.gltf(
+        filepath=path, export_format="GLB", use_selection=True, export_apply=False, export_yup=True,
+        export_extras=True, export_morph=True, export_skins=True, export_vertex_color="NAME",
+        export_vertex_color_name="Col", export_image_format="NONE", export_animations=True,
+        export_animation_mode="ACTIONS", export_force_sampling=True)
+
+
+def discard_rig(objects, actions):
+    """Remove an exported model, its armature and `actions`, which the next rigged export would include."""
+    armatures = [obj.data for obj in objects if obj.type == "ARMATURE"]
+    for obj in objects:
+        bpy.data.objects.remove(obj)
+    for armature in armatures:
+        bpy.data.armatures.remove(armature)
+    for action in list(actions):
+        bpy.data.actions.remove(action)
+
+
 def write_lights(scene, path):
     """lights.json for the Godot lights loader: world colour, sun and point lights in Blender
     units (positions already in Godot axes); each point light keeps its "vis" rule."""

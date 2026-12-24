@@ -7,6 +7,7 @@ import bpy
 import pytest
 from figure import HEAD_SCALE, build, style
 from mathutils import Matrix
+from rigged_figure import build_arm
 
 from stylekit.expressions import add_expressions
 from stylekit.godot import export as gx
@@ -43,6 +44,31 @@ def test_glb_keeps_colours_extras_and_blend_shapes(tmp_path):
     node = next(n for n in g["nodes"] if n.get("name") == "figure")
     assert node["extras"]["vis"] == "no_fps"
     assert any("camera" in n for n in g["nodes"])
+
+
+def test_rigged_glb_has_the_skin_the_action_and_the_blend_shapes(tmp_path):
+    (armature, mesh), _ = build_arm("bend-loop")
+    mesh.shape_key_add(name="Basis")
+    mesh.shape_key_add(name="swollen").data[0].co.x += 0.1
+    path = str(tmp_path / "arm.glb")
+    gx.export_rigged_glb(path, [armature, mesh])
+    g = _glb_json(path)
+    assert {g["nodes"][j]["name"] for j in g["skins"][0]["joints"]} == {"upper", "lower"}
+    assert [a["name"] for a in g["animations"]] == ["bend-loop"]
+    prim = g["meshes"][0]["primitives"][0]
+    assert {"JOINTS_0", "WEIGHTS_0", "COLOR_0"} <= set(prim["attributes"]) and len(prim["targets"]) == 1
+
+
+def test_discarded_rig_stays_out_of_the_next_export(tmp_path):
+    kept = bpy.data.actions.new("someone else's")
+    objects, action = build_arm("first")
+    gx.discard_rig(objects, [action])
+    assert list(bpy.data.actions) == [kept] and not bpy.data.armatures
+    bpy.data.actions.remove(kept)
+    objects, _ = build_arm("second")
+    path = str(tmp_path / "arm.glb")
+    gx.export_rigged_glb(path, objects)
+    assert [a["name"] for a in _glb_json(path)["animations"]] == ["second"]
 
 
 def test_import_files_are_written_once(tmp_path):

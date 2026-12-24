@@ -9,8 +9,8 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULES = [
-    "stylekit.palette", "stylekit.materials", "stylekit.expressions", "stylekit.geo", "stylekit.styles.atlas",
-    "stylekit.styles.toon", "stylekit.godot.export", "stylekit.godot.install", "stylekit.tools.fingerprint",
+    "stylekit.palette", "stylekit.materials", "stylekit.expressions", "stylekit.geo", "stylekit.rig",
+    "stylekit.sculpt", "stylekit.skin", "stylekit.styles.atlas", "stylekit.styles.toon", "stylekit.godot.export", "stylekit.godot.install", "stylekit.tools.fingerprint",
 ]
 
 

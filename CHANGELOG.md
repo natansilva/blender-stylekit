@@ -7,12 +7,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ### Added
 
+- Characters: `stylekit/sculpt.py` (hand-placed surfaces), `stylekit/skin.py` (weights given while
+  modelling, colours by position) and `stylekit/rig.py` (armatures, IK, actions).
+- `export_rigged_glb()` and `discard_rig()` in `stylekit/godot/export.py`.
 - `MeshBuilder.paint()`, public: colours faces created directly in `mb.bm`. It was `_paint`.
 - Palettes of up to 256 roles. Past 64, the atlas is 256 px with 16×16 cells instead of 128 px with
   8×8, so every mesh using that palette has to be exported again. Up to 64, nothing changes.
 
 ### Changed
 
+- `fingerprint()` of a rigged mesh repeats across processes and includes the bone of each weight.
+  Other meshes keep their fingerprints.
 - `write_glb_import` adds missing materials to an existing `.import`, leaving the rest as it is. A
   material added to a model used to be ignored by Godot without a warning.
 - `stylekit.styles.atlas.GRID` is gone; the size of the grid is `Atlas.grid`.

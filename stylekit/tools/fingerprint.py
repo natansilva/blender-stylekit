@@ -10,7 +10,8 @@ smallest), its per-corner "Col" colours and UVs, its role/fine/part/outline laye
 slot and smoothing, and the positions of its vertices in every shape key; the list of faces is
 sorted before hashing. So the hash covers the whole result but not the order of the elements,
 which Blender's bevel can change between builds when pieces overlap exactly. Object-level data
-(obj["parts"], modifier settings, vertex group weights per corner) is included too.
+(obj["parts"], modifier settings, vertex group weights per corner, with the bone's name in rigged meshes)
+is included too. Actions aren't.
 """
 import hashlib
 import json
@@ -25,8 +26,13 @@ def _r(values, nd=4):
     return tuple(round(v, nd) + 0.0 for v in values)  # + 0.0 turns -0.0 into 0.0
 
 
+def _setting(value):
+    return value.name if isinstance(value, bpy.types.ID) else str(value)  # str() of an ID has its memory address
+
+
 def fingerprint(obj):
     me = obj.data
+    rigged = any(m.type == "ARMATURE" for m in obj.modifiers)
     col = me.color_attributes["Col"].data if "Col" in me.color_attributes else None
     keys = me.shape_keys.key_blocks if me.shape_keys else []
     layers = [(n, me.attributes[n].data) for n in LAYERS if n in me.attributes]
@@ -43,7 +49,8 @@ def fingerprint(obj):
                 _r(col[i].color) if col else None,
                 tuple(_r(uv.data[i].uv) for uv in me.uv_layers),
                 tuple(_r(k.data[v].co) for k in keys),
-                tuple(round(g.weight, 5) + 0.0 for g in me.vertices[v].groups),
+                tuple((obj.vertex_groups[g.group].name, round(g.weight, 5) + 0.0) if rigged else round(g.weight, 5) + 0.0
+                      for g in me.vertices[v].groups),
             ))
         slot = obj.material_slots[p.material_index].material if obj.material_slots else None
         faces.append((tuple(corners), tuple(round(d[p.index].value, 5) + 0.0 for _, d in layers),
@@ -52,7 +59,7 @@ def fingerprint(obj):
     h = hashlib.sha256(repr(faces).encode())
     h.update(repr((obj.get("parts"), [k.name for k in keys], [k.value for k in keys])).encode())
     for m in obj.modifiers:
-        h.update(repr((m.type, {p.identifier: str(getattr(m, p.identifier)) for p in m.bl_rna.properties
+        h.update(repr((m.type, {p.identifier: _setting(getattr(m, p.identifier)) for p in m.bl_rna.properties
                                  if not p.is_readonly and p.identifier not in ("name", "show_expanded")})).encode())
     return h.hexdigest()
 

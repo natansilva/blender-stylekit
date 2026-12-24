@@ -67,11 +67,14 @@ the files in your clone.
 | `palette.py` | `Palette(base, toned)`: colour roles (sRGB hex), dark/light tones (`role.d`, `role.l`), linear `rgb()`, `index()`, `hex()`. The role order is fixed (the atlas order) and the maximum is 256 (the atlas grows from 128 to 256 px past 64) |
 | `geo.py` | `MeshBuilder(palette, ...)`: `box` (chamfered or `soft`), `cyl`, `ico`, `lathe`, `prism`, `tube`, `rings`, `claw`; `paint()` for faces made by hand; `tag()` and `outline_scale()`; helpers `T`, `R`, `S`, `ortho`, `oval`, `along`, `frame` |
 | `materials.py` | `vertex_color()`, `emissive()`, `material_map(base, emissive_table, palette)` |
+| `sculpt.py` | Hand-placed surfaces for `MeshBuilder`: `ring`, `shell_ring` and `shell` (open garments), `limb` (a free cross-section along a path; for round ones use `mb.tube`), `forked` (trousers), `lock` (hair), `bridge`, `roughen` |
+| `skin.py` | `Skin(mb, bones)`: weights given while modelling; `blend`, `bind_rest`; `repaint` and `recolour`: change face colours by position |
+| `rig.py` | `build_armature`, `two_bone_ik`, `add_action` (a pose function keyed into an action), `parent_to_bone`, `basis`, `move` |
 | `expressions.py` | `add_expressions(obj, head, table)`: shape keys built from the tagged parts |
 | `styles/atlas.py` | `Atlas(palette, emissive, organic=...)`: `mb_kwargs` and `finish(mb, name)` |
 | `styles/toon.py` | `Toon(palette, emissive, no_outline=..., settings=...)`: `mb_kwargs` and `finish(mb, name)` (mesh + outline) |
 | `toon_settings.py` | `ToonSettings`: the toon look (three brightness levels, two light thresholds, outline thickness and colour), shared by Blender and Godot |
-| `godot/export.py` | `export_glb`, `write_outline_alpha`, `write_lights`, `write_glb_import`, `write_atlas_import`, `save_image` |
+| `godot/export.py` | `export_glb`, `export_rigged_glb`, `discard_rig`, `write_outline_alpha`, `write_lights`, `write_glb_import`, `write_atlas_import`, `save_image` |
 | `godot/install.py` | `install(godot_project, atlas=..., toon=..., ambient_lum=...)`: copies `godot/src` to `res://stylekit/` and writes `toon.tres` |
 | `godot/src/` | `toon.gdshader`, `outline.gdshader`, `toon.tres.template`, `atlas.tres.template`, `lights.gd` |
 | `tools/fingerprint.py` | Geometry fingerprint of a `.blend`, to prove a code change didn't change the output |
@@ -94,6 +97,50 @@ objects = style.finish(mb, "crate")              # [mesh, outline]
 ```
 
 The tests run this snippet (`tests/test_readme.py`), so it keeps working.
+
+## Characters
+
+A skeleton is a dict of bones, the weights are given while modelling and an animation is a function from a
+time (0 to 1) to a pose:
+
+```python
+from mathutils import Matrix, Vector
+
+from stylekit.geo import MeshBuilder
+from stylekit.godot.export import discard_rig, export_rigged_glb
+from stylekit.palette import Palette
+from stylekit.rig import add_action, build_armature
+from stylekit.sculpt import limb
+from stylekit.skin import Skin, blend
+from stylekit.styles.atlas import Atlas
+
+palette = Palette({"skin": "#D9A57E"}, {"skin": (0.84, 1.07)})
+style = Atlas(palette, {})
+bones = {"upper": (None, Vector((0, 0, 0)), Vector((0, 0, 0.3))),
+         "lower": ("upper", Vector((0, 0, 0.3)), Vector((0, 0, 0.6)))}
+
+mb = MeshBuilder(palette, **style.mb_kwargs)
+skin = Skin(mb, bones)                           # before the first shape
+square = [(1, 1), (1, -1), (-1, -1), (-1, 1)]
+verts = limb(mb, [((0, 0, z), 0.05, 0.05) for z in (0, 0.25, 0.35, 0.6)], square, "skin")
+skin.bind(verts, lambda co: blend(co.z, 0.25, 0.35, "upper", "lower"))
+mesh = style.finish(mb, "arm")[0]
+armature = build_armature("Rig", bones)
+skin.attach(mesh, armature)
+
+def wave(t):                                     # matrices in armature space, from the rest place to the pose
+    elbow = Matrix.Translation((0, 0, 0.3))
+    return {"lower": elbow @ Matrix.Rotation(1.0 - abs(2 * t - 1), 4, "X") @ elbow.inverted()}
+
+action = add_action(armature, "wave-loop", 1.0, wave)  # "-loop" makes Godot loop it
+export_rigged_glb("arm.glb", [armature, mesh])
+discard_rig([armature, mesh], [action])          # or the next rigged export would include this action
+```
+
+- `export_rigged_glb` exports **every action in the file**, so remove one character's before exporting the next.
+- `add_action` sets the frame rate of the scene (30).
+- With the toon style, attach the skin to the mesh and not to the outline hull (`attach` refuses it). In Godot
+  the outline comes from `toon.tres`.
 
 ## Attribute contract
 
